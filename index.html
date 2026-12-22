@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inspired Designer — Portfolio Có Thể Chỉnh Sửa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            neon: '#38bdf8',
+            royal: '#2563eb',
+            obsidian: '#030712',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --neon-glow: 0 0 18px rgba(56, 189, 248, 0.55), 0 0 42px rgba(37, 99, 235, 0.35);
+      --neon-border: rgba(125, 211, 252, 0.85);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(29, 78, 216, 0.28), transparent 65%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+        linear-gradient(180deg, #02050d 0%, #050d1e 42%, #020611 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Hiệu ứng kính mờ chuẩn theo mẫu */
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(15, 28, 53, 0.72) 0%, rgba(7, 14, 28, 0.86) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .glass-pill {
+      background: rgba(12, 24, 46, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+    }
+
+    /* Khung trưng bày phát sáng neon xanh dương */
+    .neon-frame {
+      position: relative;
+      border-radius: 28px;
+      border: 2px solid var(--neon-border);
+      box-shadow:
+        var(--neon-glow),
+        inset 0 0 28px rgba(56, 189, 248, 0.18);
+      background: linear-gradient(180deg, rgba(14, 30, 58, 0.78) 0%, rgba(5, 12, 24, 0.94) 100%);
+    }
+
+    .neon-frame::before {
+      content: "";
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44%;
+      height: 5px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      box-shadow: 0 0 24px #38bdf8, 0 0 48px #2563eb;
+      pointer-events: none;
+    }
+
+    .neon-text-glow {
+      text-shadow: 0 0 24px rgba(56, 189, 248, 0.55);
+    }
+
+    .shelf-divider {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(30, 58, 138, 0.25), rgba(125, 211, 252, 0.65), rgba(30, 58, 138, 0.25));
+      box-shadow: 0 6px 20px rgba(2, 6, 23, 0.85), 0 0 14px rgba(56, 189, 248, 0.28);
+    }
+
+    .card-hover {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-6px);
+      border-color: rgba(125, 211, 252, 0.75);
+      box-shadow: 0 14px 32px rgba(2, 6, 23, 0.75), 0 0 22px rgba(56, 189, 248, 0.26);
+    }
+
+    /* Viền báo hiệu khi đang ở Chế Độ Chỉnh Sửa */
+    .editable-active [data-editable="true"] {
+      outline: 1px dashed rgba(56, 189, 248, 0.65);
+      outline-offset: 4px;
+      border-radius: 8px;
+      cursor: text;
+    }
+
+    .editable-active [data-editable="true"]:focus {
+      outline: 2px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .float-slow {
+      animation: floatSlow 6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="selection:bg-sky-500/30 selection:text-sky-100">
+  <!-- Dải ruy băng xanh dương uốn lượn trang trí giống ảnh mẫu -->
+  <svg class="pointer-events-none fixed -top-12 -right-16 w-[360px] sm:w-[500px] opacity-40 z-0" viewBox="0 0 500 500" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95" />
+        <stop offset="55%" stop-color="#2563eb" stop-opacity="0.7" />
+        <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <path d="M90 -30 C 170 90, 360 10, 445 120 C 520 218, 370 315, 290 235 C 225 170, 330 85, 420 195 C 510 305, 360 440, 210 495"
+      stroke="url(#ribbonGrad)" stroke-width="34" stroke-linecap="round" />
+  </svg>
+
+  <!-- Toast thông báo (không dùng alert()) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 rounded-2xl border border-sky-400/50 bg-slate-950/90 px-4 py-3 text-sm font-medium text-sky-100 shadow-2xl backdrop-blur-xl">
+    <span class="h-2.5 w-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></span>
+    <span id="toastMessage">Đã lưu thay đổi</span>
+  </div>
+
+  <!-- Thanh điều hướng trên cùng -->
+  <header class="sticky top-0 z-40 border-b border-sky-400/15 bg-slate-950/75 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-400/60 bg-sky-500/15 shadow-[0_0_18px_rgba(56,189,248,0.35)]">
+          <svg class="h-5 w-5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-sm font-extrabold tracking-wider text-white">INSPIRED DESIGNER</div>
+          <div class="text-[11px] font-semibold tracking-[0.22em] text-sky-400">PORTFOLIO</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-1 rounded-full border border-sky-400/20 bg-slate-900/70 p-1 text-sm">
+        <a href="#showcase" data-nav-cat="Tất Cả" class="nav-link rounded-full px-3.5 py-1.5 font-medium text-slate-200 transition hover:bg-sky-500/20 hover:text-white">Dự Án</a>
+        <a href="#showcase" data-nav-cat="Post FB" class="nav-link rounded-full px-3.5 py-1.5 font-medium text-slate-200 transition hover:bg-sky-500/20 hover:text-white">Post FB</a>
+        <a href="#showcase" data-nav-cat="Thumbnail" class="nav-link rounded-full px-3.5 py-1.5 font-medium text-slate-200 transition hover:bg-sky-500/20 hover:text-white">Thumbnail</a>
+        <a href="#showcase" data-nav-cat="Khu Vui Chơi" class="nav-link rounded-full px-3.5 py-1.5 font-medium text-slate-200 transition hover:bg-sky-500/20 hover:text-white">Khu Vui Chơi</a>
+        <a href="#contact" class="nav-link rounded-full px-3.5 py-1.5 font-medium text-slate-200 transition hover:bg-sky-500/20 hover:text-white">Liên Hệ</a>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="editModeBtn" type="button" class="flex items-center gap-2 rounded-xl border border-sky-400/50 bg-sky-500/15 px-3.5 py-2 text-xs sm:text-sm font-semibold text-sky-200 transition hover:bg-sky-500/25 active:scale-95">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+          </svg>
+          <span id="editModeLabel">Chế Độ Chỉnh Sửa</span>
+        </button>
+        <a href="#contact" class="rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-950 shadow-[0_0_20px_rgba(56,189,248,0.45)] transition hover:brightness-110 active:scale-95">
+          Liên Hệ Ngay
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10 mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 lg:pt-14">
+    <!-- Thanh công cụ quản lý dữ liệu (hiện rõ khi bật Chế Độ Chỉnh Sửa hoặc thu gọn) -->
+    <div id="editorToolbar" class="mb-8 hidden flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-400/50 bg-sky-950/55 px-4 py-3.5 backdrop-blur-xl shadow-[0_0_25px_rgba(56,189,248,0.2)]">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm text-sky-100">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+        <span><strong>Đang chỉnh sửa trực tiếp:</strong> Bấm vào chữ có viền đứt nét để sửa, hoặc thêm/xóa dự án. Mọi thay đổi tự lưu vào trình duyệt.</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="addProjectBtn" type="button" class="rounded-xl bg-sky-400 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-sky-300">
+          + Thêm Dự Án Mới
+        </button>
+        <button id="exportJsonBtn" type="button" class="rounded-xl border border-sky-400/40 bg-slate-900/80 px-3 py-2 text-xs font-semibold text-sky-200 transition hover:bg-slate-800">
+          Xuất JSON
+        </button>
+        <label class="cursor-pointer rounded-xl border border-sky-400/40 bg-slate-900/80 px-3 py-2 text-xs font-semibold text-sky-200 transition hover:bg-slate-800">
+          Nhập JSON
+          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button id="resetDefaultBtn" type="button" class="rounded-xl border border-rose-400/40 bg-rose-950/50 px-3 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-900/60">
+          Khôi Phục Gốc
+        </button>
+      </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="text-center">
+      <h1 class="mx-auto max-w-4xl text-4xl font-black tracking-tight text-white sm:text-6xl lg:text-7xl">
+        <span id="heroTitleMain" data-editable="true" data-field="heroTitleMain" class="block">Social Media &amp;</span>
+        <span id="heroTitleAccent" data-editable="true" data-field="heroTitleAccent" class="neon-text-glow mt-1 block bg-gradient-to-r from-sky-300 via-sky-400 to-blue-500 bg-clip-text text-transparent">
+          Flyer Designs
+        </span>
+      </h1>
+
+      <p id="heroSubtitle" data-editable="true" data-field="heroSubtitle" class="mx-auto mt-4 max-w-2xl text-sm text-slate-300 sm:text-base">
+        Portfolio thiết kế đồ họa chuyên nghiệp — Chuyên Post FB truyền thông, Thumbnail 16:9, Khu Vui Chơi Trẻ Em &amp; Nhận diện thương hiệu.
+      </p>
+
+      <!-- Designer profile pill (giống thanh Malik Gadget phát sáng ở ảnh mẫu) -->
+      <div class="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-3 rounded-full border border-sky-400/45 bg-slate-900/85 px-5 py-2.5 shadow-[0_0_28px_rgba(56,189,248,0.28)] backdrop-blur-xl">
+        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/50">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.5 14.5v-9l7 4.5z" />
+          </svg>
+        </span>
+        <span id="designerName" data-editable="true" data-field="designerName" class="text-sm font-bold text-white sm:text-base">
+          Inspired Designer • Malik Gadget
+        </span>
+        <span class="hidden sm:inline-block h-px w-10 bg-sky-400/40"></span>
+        <div class="flex items-center gap-2 text-slate-300">
+          <span title="Lưu" class="rounded-full p-1 hover:bg-sky-500/20 hover:text-sky-300">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a2 2 0 0 1 2 2v18l-8-4-8 4V4a2 2 0 0 1 2-2z"/></svg>
+          </span>
+          <span title="Bình luận" class="rounded-full p-1 hover:bg-sky-500/20 hover:text-sky-300">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
+          </span>
+          <span title="Yêu thích" class="rounded-full p-1 text-amber-300">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </span>
+          <span title="Chia sẻ" class="rounded-full p-1 hover:bg-sky-500/20 hover:text-sky-300">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- Bộ lọc danh mục -->
+      <div id="showcase" class="mt-9 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+        <button type="button" data-filter="Tất Cả" class="filter-btn rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold transition">Tất Cả</button>
+        <button type="button" data-filter="Post FB" class="filter-btn rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold transition">Post FB</button>
+        <button type="button" data-filter="Thumbnail" class="filter-btn rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold transition">Thumbnail</button>
+        <button type="button" data-filter="Khu Vui Chơi" class="filter-btn rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold transition">Khu Vui Chơi</button>
+        <button type="button" data-filter="Branding" class="filter-btn rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold transition">Branding</button>
+      </div>
+    </section>
+
+    <!-- Khung trưng bày Neon chính (mô phỏng kệ trưng bày trong ảnh mẫu) -->
+    <section class="neon-frame float-slow mt-8 p-4 sm:p-7 lg:p-8" style="animation: none;">
+      <!-- Header của kệ trưng bày -->
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-slate-100/95 px-4 py-3 text-slate-900 shadow-lg">
+        <div class="flex items-center gap-3.5">
+          <div class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-blue-700 text-lg font-black text-white shadow">
+            ID
+          </div>
+          <div>
+            <div id="shelfTitle" data-editable="true" data-field="shelfTitle" class="text-base font-extrabold tracking-tight sm:text-lg">
+              Inspired Designer
+            </div>
+            <div id="shelfSubtitle" data-editable="true" data-field="shelfSubtitle" class="flex items-center gap-1.5 text-xs font-medium text-slate-600 sm:text-sm">
+              <span>♫ Tuyển Tập Thiết Kế • Post FB, Thumbnail &amp; Khu Vui Chơi</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="projectCountBadge" class="rounded-full bg-slate-900/10 px-3 py-1 text-xs font-bold text-slate-800">
+            0 dự án
+          </span>
+          <span class="text-2xl leading-none tracking-widest text-slate-800">•••</span>
+        </div>
+      </div>
+
+      <!-- Khu vực hiển thị theo mục (khi chọn Tất Cả sẽ chia tầng Post FB & Thumbnail + Khác; khi chọn mục cụ thể sẽ lọc riêng) -->
+      <div id="showcaseContent" class="space-y-8"></div>
+    </section>
+
+    <!-- Quote Card giống ảnh mẫu -->
+    <section class="mx-auto mt-10 max-w-2xl">
+      <div class="glass-panel rounded-3xl border border-sky-400/35 px-6 py-5 text-center shadow-[0_0_32px_rgba(37,99,235,0.22)]">
+        <p id="quoteText" data-editable="true" data-field="quoteText" class="text-base font-semibold text-white sm:text-lg">
+          Design is not just what it looks like &amp; feels like. Design is how it works
+        </p>
+        <p id="quoteAuthor" data-editable="true" data-field="quoteAuthor" class="mt-1.5 text-xs font-medium text-sky-300 sm:text-sm">
+          Steve Jobs, Co-founder of Apple
+        </p>
+      </div>
+    </section>
+
+    <!-- Bottom Glassmorphism Contact Strip -->
+    <section id="contact" class="mt-12">
+      <div class="glass-panel flex flex-col items-start justify-between gap-5 rounded-3xl border border-sky-400/35 px-6 py-6 sm:flex-row sm:items-center">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">Hợp Tác Thiết Kế</p>
+          <h2 class="mt-1 text-xl font-extrabold text-white sm:text-2xl">Cùng tạo ra ấn phẩm bùng nổ cho dự án của bạn</h2>
+          <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-300">
+            <span>Email: <strong id="contactEmail" data-editable="true" data-field="contactEmail" class="text-white">contact@inspireddesigner.vn</strong></span>
+            <button id="copyEmailBtn" type="button" class="rounded-lg border border-sky-400/45 bg-sky-500/15 px-3 py-1 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/30">
+              Sao chép email
+            </button>
+            <span class="text-slate-600">•</span>
+            <span>Zalo: <strong id="contactZalo" data-editable="true" data-field="contactZalo" class="text-sky-200">098x xxx xxx</strong></span>
+            <span class="text-slate-600">•</span>
+            <span>FB: <strong id="contactFb" data-editable="true" data-field="contactFb" class="text-sky-200">/inspired.designer</strong></span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <a id="driveFolderLink" href="https://drive.google.com/drive/folders/1SLXHgspDYLQNmQq_82drNveDQM7evxG1" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-sky-400/50 bg-slate-900/90 px-4 py-2.5 text-xs font-bold text-sky-200 transition hover:bg-sky-500/20">
+            Thư Mục Drive Gốc ↗
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Lightbox / Case Study -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md">
+    <div class="glass-panel relative w-full max-w-3xl overflow-hidden rounded-3xl border border-sky-400/60 shadow-[0_0_50px_rgba(56,189,248,0.3)]">
+      <div class="flex items-center justify-between border-b border-sky-400/20 px-5 py-4">
+        <div class="flex items-center gap-2.5">
+          <span id="modalCategory" class="rounded-full bg-sky-500/20 px-3 py-1 text-xs font-bold text-sky-300 border border-sky-400/40">Post FB</span>
+          <h3 id="modalTitle" class="text-base font-extrabold text-white sm:text-lg">Tiêu đề dự án</h3>
+        </div>
+        <button id="closeModalBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-sky-400 hover:text-white">
+          Đóng ✕
+        </button>
+      </div>
+      <div class="p-5">
+        <div class="overflow-hidden rounded-2xl border border-sky-400/25 bg-slate-950">
+          <img id="modalImage" src="" alt="" class="max-h-[60vh] w-full object-contain mx-auto" />
+        </div>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p id="modalDescription" class="text-sm leading-relaxed text-slate-300"></p>
+          <a id="modalDriveLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden shrink-0 items-center gap-1.5 rounded-xl border border-sky-400/50 bg-sky-500/15 px-3.5 py-2 text-xs font-bold text-sky-200 transition hover:bg-sky-500/30">
+            Mở ảnh gốc Google Drive ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm / Sửa Dự Án -->
+  <div id="projectFormModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md">
+    <form id="projectForm" class="glass-panel w-full max-w-xl rounded-3xl border border-sky-400/60 p-6 shadow-[0_0_50px_rgba(56,189,248,0.3)]">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 id="formModalTitle" class="text-lg font-extrabold text-white">Thêm Dự Án Mới</h3>
+        <button id="closeFormModalBtn" type="button" class="rounded-lg px-2.5 py-1 text-sm text-slate-400 hover:bg-slate-800 hover:text-white">✕</button>
+      </div>
+
+      <input type="hidden" id="formProjectId" />
+
+      <div class="space-y-4">
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-sky-200">Tên dự án</label>
+          <input id="formTitle" type="text" required placeholder="VD: Post FB Khai Trương Khu Vui Chơi" class="w-full rounded-xl border border-sky-400/35 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white outline-none focus:border-sky-400" />
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-sky-200">Chuyên mục</label>
+            <select id="formCategory" class="w-full rounded-xl border border-sky-400/35 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white outline-none focus:border-sky-400">
+              <option value="Post FB">Post FB</option>
+              <option value="Thumbnail">Thumbnail</option>
+              <option value="Khu Vui Chơi">Khu Vui Chơi</option>
+              <option value="Branding">Branding</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-sky-200">Tỷ lệ hiển thị</label>
+            <select id="formRatio" class="w-full rounded-xl border border-sky-400/35 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white outline-none focus:border-sky-400">
+              <option value="aspect-[4/5]">Poster / Post FB (4:5)</option>
+              <option value="aspect-video">Thumbnail 16:9</option>
+              <option value="aspect-square">Vuông (1:1)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-sky-200">Link ảnh (URL) hoặc tải ảnh từ máy</label>
+          <input id="formImageUrl" type="text" placeholder="https://... hoặc để trống nếu tải file" class="w-full rounded-xl border border-sky-400/35 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white outline-none focus:border-sky-400" />
+          <label class="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-sky-400/50 bg-sky-500/10 px-3.5 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/20">
+            <span>📁 Chọn ảnh từ máy (FileReader)</span>
+            <input id="formImageFile" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-sky-200">Mô tả ngắn / Case Study</label>
+          <textarea id="formDescription" rows="3" placeholder="Mục tiêu chiến dịch, thông điệp chính, công cụ sử dụng..." class="w-full rounded-xl border border-sky-400/35 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white outline-none focus:border-sky-400"></textarea>
+        </div>
+      </div>
+
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="cancelFormBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800">Hủy</button>
+        <button type="submit" class="rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 px-5 py-2 text-xs font-bold text-slate-950 shadow-[0_0_18px_rgba(56,189,248,0.4)] hover:brightness-110">
+          Lưu Dự Án
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'inspired_designer_portfolio_v2';
+
+    // Dữ liệu mặc định gồm toàn bộ 11 hình ảnh thật từ Google Drive của bạn
+    const DEFAULT_DATA = {
+      meta: {
+        heroTitleMain: 'Creative Designer',
+        heroTitleAccent: 'Portfolio Showcase',
+        heroSubtitle: 'Portfolio thiết kế đồ họa chuyên nghiệp — Chuyên Post FB truyền thông, Thumbnail 16:9, Khu Vui Chơi Trẻ Em & Nhận diện thương hiệu.',
+        designerName: 'Inspired Designer • Malik Gadget',
+        shelfTitle: 'Inspired Designer',
+        shelfSubtitle: '♫ Tuyển Tập Thiết Kế • Post FB, Thumbnail & Khu Vui Chơi',
+        quoteText: 'Design is not just what it looks like & feels like. Design is how it works',
+        quoteAuthor: 'Steve Jobs, Co-founder of Apple',
+        contactEmail: 'contact@inspireddesigner.vn',
+        contactZalo: '098x xxx xxx',
+        contactFb: '/inspired.designer',
+      },
+      projects: [
+        // 1. Danh mục 'Post FB'
+        {
+          id: '1FB-ho0VHjv3KQc5TnP5JAT-HZ3wG0tcQ',
+          title: 'Khu Vui Chơi - Cải Tạo Hay Xây Mới',
+          category: 'Post FB',
+          tags: ['Post FB', 'Khu Vui Chơi'],
+          ratio: 'aspect-[4/5]',
+          image: 'https://drive.google.com/thumbnail?id=1FB-ho0VHjv3KQc5TnP5JAT-HZ3wG0tcQ&sz=w1000',
+          fallbackImage: 'https://lh3.googleusercontent.com/d/1FB-ho0VHjv3KQc5TnP5JAT-HZ3wG0tcQ=w1000',
+          viewUrl: 'https://drive.google.com/file/d/1FB-ho0VHjv3KQc5TnP5JAT-HZ3wG0tcQ/view?usp=drivesdk',
+          description: 'Bài đăng Facebook so sánh bài toán cải tạo và xây mới khu vui chơi trẻ em, tối ưu chi phí đầu tư.',
+        },
+        {
+          id: '1_jL7-vC9ZIevSRDr-0pq-Bos4tOtWaqx',
+          title: 'Khu Vui Chơi Là Vaccine Cho Sự Thụ Động',
+          category: 'Post FB',
+          tags: ['Post FB', 'Truyền Thông'],
+          ratio: 'aspect-[4/5]',
+          image: 'https://drive.google.com/thumbnail?id=1_jL7-vC9ZIevSRDr-0pq-Bos4tOtWaqx&sz=w1000',
+          fallbackImage: 'https://lh3.googleusercontent.com/d/1_jL7-vC9ZIevSRDr-0pq-Bos4tOtWaqx=w1000',
+          viewUrl: 'https://drive.google.com/file/d/1_jL7-vC9ZIevSRDr-0pq-Bos4tOtWaqx/view?usp=drivesdk',
+          description: 'Ấn phẩm truyền thông cảm xúc nhấn mạnh giá trị phát triển thể chất và tương tác xã hội cho trẻ.',
+        },
+        {
+          id: '1Uvli_ZuxRICW7TMZ--Lf5dhVY8T6gFHK',
+          title: 'Thiết Kế Ấn Phẩm Post FB - 1',
+          category: 'Post FB',
+          tags: ['Post FB', 'Social Media'],
+          ratio: 'aspect-[4/5]',
+          image: 'https://drive.google.com/thumbnail?id=1Uvli_ZuxRICW7TMZ--Lf5dhVY8T6gFHK&sz=w1000',
+          fallbackImage: 'https://lh3.googleusercontent.com/d/1Uvli_ZuxRICW7TMZ--Lf5dhVY8T6gFHK=w1000',
+          viewUrl: 'https://drive.google.com/file/d/1Uvli_ZuxRICW7TMZ--Lf5dhVY8T6gFHK/view?usp=drivesdk',
+          description: 'Thiết kế ấn phẩm truyền thông Facebook nổi bật, bố cục hiện đại thu hút tương tác.',
+        },
+        {
+          id: '1Bw8_inM6U4V8RorMQtrqM00k8KYOhXYi',
+          title: 'Thiết Kế Ấn Phẩm Post FB - 1 copy',
+          category: 'Post FB',
+          tags: ['Post FB', 'Social Media'],
+          ratio: 'aspect-[4/5]',
+          image: 'https://drive.google.com/thumbnail?id=1Bw8_inM6U4V8RorMQtrqM00k8KYOhXYi&sz=w1000',
+          fallbackImage: 'https://lh3.googleusercontent.com/d/1Bw8_inM6U4V8RorMQtrqM00k8KYOhXYi=w1000',
+          viewUrl: 'https://drive.google.com/file/d/1Bw8_inM6U4V8RorMQtrqM00k8KYOhXYi/view?usp=drivesdk',
+          description: 'Phiên bản biến thể ấn phẩm Social Media đồng bộ bộ nhận diện chiến dịch.',
+        },
+        {
+          id: '18k_v_KZ-sUEv-nvKEDgILqmx7M9AE68E',
+          title: 'Thiết Kế Ấn Phẩm Post FB - 1 copy 2',
+          category: 'Post FB',
+          tags: ['Post FB', 'Social Media'],
+          ratio: 'aspect-[4/5]',
+          image: 'https://drive.google.com/thumbnail?id=18k_v_KZ-sUEv-nvKEDgILqmx7M9AE68E&sz=w1000',
+          fallbackImage: 'https://lh3.googleusercontent.com/d/18k_v_KZ-sUEv-nvKEDgILqmx7M9AE68E=w1000',
+          viewUrl: 'https://drive.google.com/file/d/18k_v_KZ-sUEv-nvKEDgILqmx7M9AE68E/view?usp=drivesdk',
+          description: 'Ấn phẩm Post FB tối ưu hiển thị trên di động với màu sắc và chữ nổi bật.',
+        },
+
+        // 2. Danh mục 'Thumbnail'
+        {
+          id: '12Jz6QI7rk5xfaYj8vhRwumxeRnGNRWwy',
+          title: 'Thumb Company HSNL - Trẻ Em Việt Khác Biệt',
+          category: 'Thumbnail',
+          tags: ['Thumbnail', 'Profile', 'LED'],
+          ratio: 'aspect-video',
+          image: 'https://drive.google.com/thumbnail?id=12Jz6QI7rk5xfaYj8vhRwumxeRnGNRWwy&sz=w1000',
+          fallbackImage: 'https://lh3.googleusercontent.com/d/12Jz6QI7rk5xfaYj8vhRwumxeRnGNRWwy=w1000',
+          viewUrl: 'https://drive.google.com/file/d/12Jz6QI7rk5xfaYj8vhRwumxeRnGNRWwy/view?usp=drivesdk',
+          description: 'Thumbnail video hồ sơ năng lực nổi bật độ tương phản cao, chữ lớn dễ đọc trên mobile.',
+        },
+        {
+          id: '1VbwAL4BbC1b1Iwg0YdIvPG5XYGQBmwt_',
+          title: 'Artboard 1 (1)',
+          category: 'Thumbnail',
+          tags: ['Thumbnail', 'Banner'],
+          ratio: 'aspect-video',
+          image: 'https://drive.google.com/thumbnail?id=1VbwAL4BbC1b1Iwg0YdIvPG5XYGQBmwt_&sz=w1000',
+          fallbackImage: 'https://lh3.googleusercontent.com/d/1VbwAL4BbC1b1Iwg0YdIvPG5XYGQBmwt_=w1000',
+          viewUrl: 'https://drive.google.com/file/d/1VbwAL4BbC1b1Iwg0YdIvPG5XYGQBmwt_/view?usp=drivesdk',
+          description: 'Thiết kế banner & ảnh bìa tỷ lệ 16:9 chuẩn hiển thị cho YouTube và Facebook.',
+        },
+
+        // 3. Danh mục 'Khu Vui Chơi'
+        {
+          id: '1dXFTsi-I22yuOJ_AwJkyDRjQRhKrQZkp',
+          title: 'Thiết Kế Khu Vui Chơi Super Mario',
+          category: 'Khu Vui Chơi',
+          tags: ['Khu Vui Chơi', 'Mario'],
+          ratio: 'aspect-[4/5]',
+          image: 'https://drive.google.com/thumbnail?id=1dXFTsi-I22yuOJ_AwJkyDRjQRhKrQZkp&sz=w1000',
+          fallbackImage: 'https://lh3.googleusercontent.com/d/1dXFTsi-I22yuOJ_AwJkyDRjQRhKrQZkp=w1000',
+          viewUrl: 'https://drive.google.com/file/d/1dXFTsi-I22yuOJ_AwJkyDRjQRhKrQZkp/view?usp=drivesdk',
+          description: 'Ấn phẩm quảng cáo sự kiện khu vui chơi chủ đề Super Mario sinh động, rực rỡ sắc màu.',
+        },
+        {
+          id: '1JdWEuEDz7Dio8PKcedSB_xkt4xJ7LIRS',
+          title: 'Thiết Kế Khu Vui Chơi - 1 (1)',
+          category: 'Khu Vui Chơi',
+          tags: ['Khu Vui Chơi', 'Poster'],
+          ratio: 'aspect-[4/5]',
+          image: 'https://drive.google.com/thumbnail?id=1JdWEuEDz7Dio8PKcedSB_xkt4xJ7LIRS&sz=w1000',
+          fallbackImage: 'https://lh3.googleusercontent.com/d/1JdWEuEDz7Dio8PKcedSB_xkt4xJ7LIRS=w1000',
+          viewUrl: 'https://drive.google.com/file/d/1JdWEuEDz7Dio8PKcedSB_xkt4xJ7LIRS/view?usp=drivesdk',
+          description: 'Poster truyền thông không gian vui chơi trong nhà thu hút phụ huynh và trẻ em.',
+        },
+        {
+          id: '1SkmOfNF0xzBomV1H2MviF-kufpPML3_U',
+          title: 'Thiết Kế Khu Vui Chơi - 1 copy (1)',
+          category: 'Khu Vui Chơi',
+          tags: ['Khu Vui Chơi', 'Poster'],
+          ratio: 'aspect-[4/5]',
+          image: 'https://drive.google.com/thumbnail?id=1SkmOfNF0xzBomV1H2MviF-kufpPML3_U&sz=w1000',
+          fallbackImage: 'https://lh3.googleusercontent.com/d/1SkmOfNF0xzBomV1H2MviF-kufpPML3_U=w1000',
+          viewUrl: 'https://drive.google.com/file/d/1SkmOfNF0xzBomV1H2MviF-kufpPML3_U/view?usp=drivesdk',
+          description: 'Thiết kế biến thể poster khu vui chơi trẻ em theo bộ nhận diện thương hiệu.',
+        },
+        {
+          id: '1PUGmU-w6iSKu2PcUZ5gRCaW6qwh7hiuy',
+          title: 'Thiết Kế Khu Vui Chơi - 1 copy 2 (1)',
+          category: 'Khu Vui Chơi',
+          tags: ['Khu Vui Chơi', 'Poster'],
+          ratio: 'aspect-[4/5]',
+          image: 'https://drive.google.com/thumbnail?id=1PUGmU-w6iSKu2PcUZ5gRCaW6qwh7hiuy&sz=w1000',
+          fallbackImage: 'https://lh3.googleusercontent.com/d/1PUGmU-w6iSKu2PcUZ5gRCaW6qwh7hiuy=w1000',
+          viewUrl: 'https://drive.google.com/file/d/1PUGmU-w6iSKu2PcUZ5gRCaW6qwh7hiuy/view?usp=drivesdk',
+          description: 'Ấn phẩm đồ họa giới thiệu trò chơi và tiện ích khu vui chơi trọn gói.',
+        },
+      ],
+    };
+
+    let state = loadState();
+    let activeFilter = 'Tất Cả';
+    let isEditMode = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          meta: { ...DEFAULT_DATA.meta, ...(parsed.meta || {}) },
+          projects: Array.isArray(parsed.projects) ? parsed.projects : structuredClone(DEFAULT_DATA.projects),
+        };
+      } catch (err) {
+        console.error('Lỗi đọc localStorage:', err);
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState(message = 'Đã lưu thay đổi') {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        showToast(message);
+      } catch (err) {
+        console.error('Lỗi lưu localStorage:', err);
+        showToast('Không thể lưu (dung lượng ảnh có thể quá lớn)');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const label = document.getElementById('toastMessage');
+      label.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    function syncMetaToDOM() {
+      document.querySelectorAll('[data-editable="true"]').forEach((el) => {
+        const field = el.getAttribute('data-field');
+        if (field && state.meta[field] !== undefined) {
+          el.textContent = state.meta[field];
+        }
+      });
+    }
+
+    function renderFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const cat = btn.getAttribute('data-filter');
+        const isActive = cat === activeFilter;
+        btn.className = isActive
+          ? 'filter-btn rounded-full border border-sky-300 bg-gradient-to-r from-sky-400 to-blue-600 px-4 py-2 text-xs sm:text-sm font-bold text-slate-950 shadow-[0_0_20px_rgba(56,189,248,0.5)] transition'
+          : 'filter-btn rounded-full border border-sky-400/30 bg-slate-900/75 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-200 transition hover:border-sky-400/70 hover:text-white';
+      });
+    }
+
+    function createProjectCard(project) {
+      const card = document.createElement('article');
+      card.className = 'card-hover group relative flex flex-col overflow-hidden rounded-2xl border border-sky-400/25 bg-slate-950/75';
+
+      const placeholderUrl = `https://placehold.co/800x600/0b1f3a/38bdf8?text=${encodeURIComponent(project.title)}`;
+      const fallbackUrl = project.fallbackImage || placeholderUrl;
+
+      const tagsHtml = Array.isArray(project.tags) && project.tags.length > 0
+        ? `<div class="mt-2 flex flex-wrap gap-1">
+            ${project.tags.map((t) => `<span class="rounded-md bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-300 border border-sky-400/20">${escapeHtml(t)}</span>`).join('')}
+          </div>`
+        : '';
+
+      card.innerHTML = `
+        <div class="relative overflow-hidden bg-slate-900 ${project.ratio || 'aspect-video'}">
+          <img
+            src="${escapeAttr(project.image)}"
+            alt="${escapeAttr(project.title)}"
+            loading="lazy"
+            data-fallback="${escapeAttr(fallbackUrl)}"
+            data-placeholder="${escapeAttr(placeholderUrl)}"
+            onerror="if(this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}else{this.onerror=null;this.src=this.dataset.placeholder;}"
+            class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+          <span class="absolute left-3 top-3 rounded-full border border-sky-300/40 bg-slate-950/80 px-2.5 py-0.5 text-[11px] font-bold text-sky-300 backdrop-blur-md">
+            ${escapeHtml(project.category)}
+          </span>
+          ${isEditMode ? `
+            <div class="absolute right-2.5 top-2.5 flex items-center gap-1.5">
+              <button type="button" data-action="edit" data-id="${project.id}" class="rounded-lg bg-sky-400 px-2.5 py-1 text-[11px] font-bold text-slate-950 shadow hover:bg-sky-300">Sửa</button>
+              <button type="button" data-action="delete" data-id="${project.id}" class="rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white shadow hover:bg-rose-500">Xóa</button>
+            </div>
+          ` : ''}
+        </div>
+        <div class="flex flex-1 flex-col justify-between p-3.5">
+          <div>
+            <h4 class="line-clamp-2 text-sm font-extrabold text-white group-hover:text-sky-300 transition">${escapeHtml(project.title)}</h4>
+            <p class="mt-1 line-clamp-2 text-xs text-slate-400">${escapeHtml(project.description || '')}</p>
+            ${tagsHtml}
+          </div>
+          <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-sky-400">
+            <span>Xem chi tiết</span>
+            <span class="transition-transform group-hover:translate-x-1">→</span>
+          </div>
+        </div>
+      `;
+
+      // Mở lightbox khi bấm vào thẻ (trừ khi bấm nút Sửa/Xóa)
+      card.addEventListener('click', (e) => {
+        const actionBtn = e.target.closest('[data-action]');
+        if (actionBtn) {
+          e.stopPropagation();
+          const action = actionBtn.getAttribute('data-action');
+          const id = actionBtn.getAttribute('data-id');
+          if (action === 'edit') openProjectForm(id);
+          if (action === 'delete') deleteProject(id);
+          return;
+        }
+        openLightbox(project);
+      });
+
+      return card;
+    }
+
+    function renderShowcase() {
+      renderFilterButtons();
+      const container = document.getElementById('showcaseContent');
+      container.innerHTML = '';
+
+      const filtered = activeFilter === 'Tất Cả'
+        ? state.projects
+        : state.projects.filter((p) => p.category === activeFilter);
+
+      document.getElementById('projectCountBadge').textContent = `${filtered.length} dự án`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-sky-400/35 py-12 text-center text-sm text-slate-400">
+            Chưa có dự án nào trong mục <strong>${escapeHtml(activeFilter)}</strong>.
+            ${isEditMode ? '<br><button id="emptyAddBtn" type="button" class="mt-3 rounded-xl bg-sky-400 px-4 py-2 text-xs font-bold text-slate-950">+ Thêm dự án đầu tiên</button>' : ''}
+          </div>
+        `;
+        const emptyAdd = document.getElementById('emptyAddBtn');
+        if (emptyAdd) emptyAdd.addEventListener('click', () => openProjectForm());
+        return;
+      }
+
+      if (activeFilter === 'Tất Cả') {
+        const sections = [
+          { title: 'POST FB — ẤN PHẨM TRUYỀN THÔNG & CHIẾN DỊCH', items: filtered.filter((p) => p.category === 'Post FB') },
+          { title: 'THUMBNAIL — COVER 16:9 & HỒ SƠ NĂNG LỰC', items: filtered.filter((p) => p.category === 'Thumbnail') },
+          { title: 'KHU VUI CHƠI & BRANDING', items: filtered.filter((p) => p.category !== 'Post FB' && p.category !== 'Thumbnail') },
+        ];
+
+        sections.forEach((sec, idx) => {
+          if (sec.items.length === 0) return;
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `
+            <div class="mb-3.5 flex items-center justify-between">
+              <h3 class="text-xs font-extrabold tracking-[0.18em] text-sky-300 sm:text-sm">${escapeHtml(sec.title)}</h3>
+              <span class="text-xs text-slate-400">${sec.items.length} mục</span>
+            </div>
+          `;
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4';
+          sec.items.forEach((p) => grid.appendChild(createProjectCard(p)));
+          wrap.appendChild(grid);
+
+          if (idx < sections.length - 1) {
+            const shelf = document.createElement('div');
+            shelf.className = 'shelf-divider mt-6';
+            wrap.appendChild(shelf);
+          }
+          container.appendChild(wrap);
+        });
+      } else {
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
+        filtered.forEach((p) => grid.appendChild(createProjectCard(p)));
+        container.appendChild(grid);
+      }
+    }
+
+    function setEditMode(enabled) {
+      isEditMode = enabled;
+      document.body.classList.toggle('editable-active', enabled);
+      document.getElementById('editorToolbar').classList.toggle('hidden', !enabled);
+      document.getElementById('editorToolbar').classList.toggle('flex', enabled);
+      document.getElementById('editModeLabel').textContent = enabled ? 'Xong (Lưu)' : 'Chế Độ Chỉnh Sửa';
+
+      document.querySelectorAll('[data-editable="true"]').forEach((el) => {
+        el.contentEditable = enabled ? 'true' : 'false';
+      });
+
+      if (!enabled) {
+        saveState('Đã lưu toàn bộ chỉnh sửa');
+      }
+      renderShowcase();
+    }
+
+    function openLightbox(project) {
+      document.getElementById('modalCategory').textContent = project.category;
+      document.getElementById('modalTitle').textContent = project.title;
+      const modalImg = document.getElementById('modalImage');
+      modalImg.onerror = function () {
+        if (project.fallbackImage && this.src !== project.fallbackImage) {
+          this.src = project.fallbackImage;
+        } else {
+          this.onerror = null;
+          this.src = `https://placehold.co/800x600/0b1f3a/38bdf8?text=${encodeURIComponent(project.title)}`;
+        }
+      };
+      modalImg.src = project.image;
+      modalImg.alt = project.title;
+      document.getElementById('modalDescription').textContent = project.description || 'Không có mô tả thêm.';
+      const driveLink = document.getElementById('modalDriveLink');
+      if (project.viewUrl) {
+        driveLink.href = project.viewUrl;
+        driveLink.classList.remove('hidden');
+        driveLink.classList.add('inline-flex');
+      } else {
+        driveLink.classList.add('hidden');
+        driveLink.classList.remove('inline-flex');
+      }
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    let pendingUploadedDataUrl = '';
+    function openProjectForm(projectId = null) {
+      pendingUploadedDataUrl = '';
+      const modal = document.getElementById('projectFormModal');
+      const titleEl = document.getElementById('formModalTitle');
+      document.getElementById('formProjectId').value = '';
+      document.getElementById('formTitle').value = '';
+      document.getElementById('formCategory').value = activeFilter !== 'Tất Cả' ? activeFilter : 'Post FB';
+      document.getElementById('formRatio').value = 'aspect-[4/5]';
+      document.getElementById('formImageUrl').value = '';
+      document.getElementById('formDescription').value = '';
+
+      if (projectId) {
+        const found = state.projects.find((p) => p.id === projectId);
+        if (found) {
+          titleEl.textContent = 'Chỉnh Sửa Dự Án';
+          document.getElementById('formProjectId').value = found.id;
+          document.getElementById('formTitle').value = found.title;
+          document.getElementById('formCategory').value = found.category;
+          document.getElementById('formRatio').value = found.ratio || 'aspect-video';
+          document.getElementById('formImageUrl').value = found.image.startsWith('data:') ? '' : found.image;
+          document.getElementById('formDescription').value = found.description || '';
+          if (found.image.startsWith('data:')) pendingUploadedDataUrl = found.image;
+        }
+      } else {
+        titleEl.textContent = 'Thêm Dự Án Mới';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProjectForm() {
+      const modal = document.getElementById('projectFormModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function deleteProject(id) {
+      state.projects = state.projects.filter((p) => p.id !== id);
+      saveState('Đã xóa dự án');
+      renderShowcase();
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str = '') {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    // Gắn sự kiện
+    document.getElementById('editModeBtn').addEventListener('click', () => setEditMode(!isEditMode));
+    document.getElementById('addProjectBtn').addEventListener('click', () => openProjectForm());
+    document.getElementById('closeModalBtn').addEventListener('click', closeLightbox);
+    document.getElementById('lightboxModal').addEventListener('click', (e) => {
+      if (e.target.id === 'lightboxModal') closeLightbox();
+    });
+    document.getElementById('closeFormModalBtn').addEventListener('click', closeProjectForm);
+    document.getElementById('cancelFormBtn').addEventListener('click', closeProjectForm);
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-filter');
+        renderShowcase();
+      });
+    });
+
+    document.querySelectorAll('[data-nav-cat]').forEach((link) => {
+      link.addEventListener('click', () => {
+        activeFilter = link.getAttribute('data-nav-cat');
+        renderShowcase();
+      });
+    });
+
+    // Lưu nội dung inline khi rời ô (blur)
+    document.querySelectorAll('[data-editable="true"]').forEach((el) => {
+      el.addEventListener('blur', () => {
+        if (!isEditMode) return;
+        const field = el.getAttribute('data-field');
+        state.meta[field] = el.textContent.trim();
+        saveState('Đã cập nhật nội dung');
+      });
+    });
+
+    // Tải ảnh từ máy qua FileReader
+    document.getElementById('formImageFile').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingUploadedDataUrl = String(reader.result || '');
+        showToast('Đã tải ảnh từ máy');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Lưu form dự án
+    document.getElementById('projectForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('formProjectId').value;
+      const title = document.getElementById('formTitle').value.trim();
+      const category = document.getElementById('formCategory').value;
+      const ratio = document.getElementById('formRatio').value;
+      const urlInput = document.getElementById('formImageUrl').value.trim();
+      const description = document.getElementById('formDescription').value.trim();
+
+      const finalImage = urlInput || pendingUploadedDataUrl || `https://placehold.co/800x600/0b1f3a/38bdf8?text=${encodeURIComponent(title)}`;
+
+      if (id) {
+        const idx = state.projects.findIndex((p) => p.id === id);
+        if (idx !== -1) {
+          state.projects[idx] = { ...state.projects[idx], title, category, ratio, image: finalImage, description };
+        }
+        saveState('Đã cập nhật dự án');
+      } else {
+        state.projects.unshift({
+          id: 'p_' + Date.now(),
+          title,
+          category,
+          ratio,
+          image: finalImage,
+          description,
+        });
+        saveState('Đã thêm dự án mới');
+      }
+
+      closeProjectForm();
+      renderShowcase();
+    });
+
+    // Sao chép email
+    document.getElementById('copyEmailBtn').addEventListener('click', () => {
+      const email = state.meta.contactEmail || '';
+      const temp = document.createElement('textarea');
+      temp.value = email;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('Đã sao chép email: ' + email);
+      } catch (err) {
+        showToast('Không thể sao chép tự động');
+      }
+      document.body.removeChild(temp);
+    });
+
+    // Xuất JSON
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'portfolio-designer.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất file JSON');
+    });
+
+    // Nhập JSON
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          state = {
+            meta: { ...DEFAULT_DATA.meta, ...(parsed.meta || {}) },
+            projects: Array.isArray(parsed.projects) ? parsed.projects : state.projects,
+          };
+          syncMetaToDOM();
+          saveState('Đã nhập dữ liệu JSON');
+          renderShowcase();
+        } catch (err) {
+          showToast('File JSON không hợp lệ');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Khôi phục mặc định
+    document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+      state = structuredClone(DEFAULT_DATA);
+      syncMetaToDOM();
+      saveState('Đã khôi phục dữ liệu gốc');
+      renderShowcase();
+    });
+
+    // Khởi tạo
+    syncMetaToDOM();
+    renderShowcase();
+  </script>
+</body>
+</html>
